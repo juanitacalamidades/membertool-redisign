@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<title>Artekale · Gestión de socios</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>
+html, body { margin: 0; padding: 0; background: #f0eee9; font-family: "Plus Jakarta Sans", system-ui, sans-serif; }
+
+/* ── Artekale design tokens ── */
+:root {
+  --bg: #faf6f1;
+  --surface: #ffffff;
+  --surface-2: #f3ede4;
+  --surface-3: #eae0d2;
+  --line: #e6dccc;
+  --line-strong: #d6c8b4;
+  --ink: #2a2520;
+  --ink-2: #5a504a;
+  --ink-3: #8a8078;
+  --ink-4: #b8aea4;
+  --accent: #c8512c;
+  --accent-strong: #a83f1f;
+  --accent-soft: #f5e3d6;
+  --accent-tint: #fbeee2;
+  --accent-ink: #4a1c0c;
+  --ok: #3f6b3a;
+  --ok-soft: #e3ecdc;
+  --warn: #b3690b;
+  --warn-soft: #fbe9cf;
+  --danger: #a83a2c;
+  --danger-soft: #f5dcd5;
+  --info: #2a5d6e;
+  --info-soft: #d8e6e9;
+  --t-compania: #c8512c;
+  --t-compania-soft: #fbeee2;
+  --t-festival: #2a5d6e;
+  --t-festival-soft: #d8e6e9;
+  --t-distri: #6b4d8a;
+  --t-distri-soft: #ece2f2;
+  --t-otro: #5a6b3a;
+  --t-otro-soft: #e6ecda;
+  --font-sans: "Plus Jakarta Sans", "DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --r-xs: 4px; --r-sm: 6px; --r-md: 10px; --r-lg: 14px; --r-xl: 20px;
+  --sh-1: 0 1px 0 rgba(40,30,20,.04), 0 1px 2px rgba(40,30,20,.04);
+  --sh-2: 0 1px 0 rgba(40,30,20,.04), 0 4px 14px rgba(40,30,20,.06);
+  --sh-3: 0 2px 0 rgba(40,30,20,.04), 0 14px 40px rgba(40,30,20,.12);
+  --row-h: 64px;
+  --pad: 16px;
+}
+[data-density="compact"] { --row-h: 52px; --pad: 12px; }
+[data-density="comfy"]   { --row-h: 76px; --pad: 20px; }
+
+[data-palette="ink"] {
+  --bg: #f6f1e7; --surface: #ffffff; --surface-2: #efe7d6; --surface-3: #e4d8be;
+  --line: #ddd0b3; --line-strong: #c9b896; --ink: #1f2433; --ink-2: #4d5468; --ink-3: #7d8395;
+  --accent: #1a3a82; --accent-strong: #0f2860; --accent-soft: #d9e0f2; --accent-tint: #e9eef8;
+  --accent-ink: #0a1838; --t-compania: #1a3a82; --t-compania-soft: #d9e0f2;
+}
+[data-palette="forest"] {
+  --bg: #f6f2e8; --surface: #fffdf7; --surface-2: #ece6d4; --surface-3: #ddd5be;
+  --line: #d2c9ae; --line-strong: #b8ac8a; --ink: #1f2a22; --ink-2: #4a574d; --ink-3: #7a857c;
+  --accent: #2d5a3d; --accent-strong: #1c3d28; --accent-soft: #d6e3d8; --accent-tint: #e6efe5;
+  --accent-ink: #0e2415; --t-compania: #2d5a3d; --t-compania-soft: #d6e3d8;
+}
+
+.ak { font-family: var(--font-sans); color: var(--ink); background: var(--bg); font-size: 14px; line-height: 1.5; font-feature-settings: "ss01","cv11"; -webkit-font-smoothing: antialiased; height: 100%; width: 100%; overflow: hidden; display: flex; }
+.ak *, .ak *::before, .ak *::after { box-sizing: border-box; }
+.ak button { font: inherit; color: inherit; cursor: pointer; }
+
+/* Sidebar */
+.sb { width: 232px; background: var(--surface); border-right: 1px solid var(--line); display: flex; flex-direction: column; flex-shrink: 0; transition: width .2s ease; }
+.sb.collapsed { width: 64px; }
+.sb-brand { display: flex; align-items: center; gap: 10px; padding: 20px 18px 22px; border-bottom: 1px solid var(--line); }
+.sb-logo { width: 28px; height: 28px; flex-shrink: 0; background: var(--accent); border-radius: 8px; position: relative; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 13px; letter-spacing: -0.02em; }
+.sb-logo::after { content: ""; position: absolute; inset: 4px 4px auto auto; width: 6px; height: 6px; border-radius: 50%; background: var(--bg); }
+.sb-brand-name { font-weight: 700; font-size: 15px; letter-spacing: -0.02em; color: var(--ink); }
+.sb-brand-sub { font-size: 11px; color: var(--ink-3); letter-spacing: 0.02em; }
+.sb.collapsed .sb-brand-name, .sb.collapsed .sb-brand-sub { display: none; }
+.sb-nav { padding: 12px 10px; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.sb-section { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); padding: 14px 10px 6px; }
+.sb.collapsed .sb-section { visibility: hidden; height: 0; padding: 8px 0 0; }
+.sb-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--r-sm); color: var(--ink-2); font-size: 13.5px; font-weight: 500; text-decoration: none; position: relative; }
+.sb-item:hover { background: var(--surface-2); color: var(--ink); }
+.sb-item.active { background: var(--accent-tint); color: var(--accent-strong); }
+.sb-item.active::before { content: ""; position: absolute; left: -10px; top: 8px; bottom: 8px; width: 3px; background: var(--accent); border-radius: 0 2px 2px 0; }
+.sb-item .sb-icon { width: 18px; height: 18px; flex-shrink: 0; }
+.sb-item .sb-count { margin-left: auto; font-size: 11px; font-weight: 600; color: var(--ink-3); padding: 2px 6px; background: var(--surface-2); border-radius: 999px; min-width: 20px; text-align: center; }
+.sb-item.active .sb-count { background: var(--accent-soft); color: var(--accent-strong); }
+.sb.collapsed .sb-label, .sb.collapsed .sb-count { display: none; }
+.sb-foot { border-top: 1px solid var(--line); padding: 12px; display: flex; align-items: center; gap: 10px; }
+.sb-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--surface-3); color: var(--ink); display: grid; place-items: center; font-weight: 600; font-size: 12px; flex-shrink: 0; }
+.sb-foot-meta { line-height: 1.2; flex: 1; min-width: 0; }
+.sb-foot-meta b { font-size: 13px; font-weight: 600; display: block; color: var(--ink); }
+.sb-foot-meta span { font-size: 11px; color: var(--ink-3); }
+.sb.collapsed .sb-foot-meta { display: none; }
+
+/* Main */
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
+.topbar { height: 56px; flex-shrink: 0; display: flex; align-items: center; gap: 16px; padding: 0 28px; border-bottom: 1px solid var(--line); background: var(--bg); }
+.crumbs { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-3); }
+.crumbs a { color: var(--ink-3); text-decoration: none; }
+.crumbs a:hover { color: var(--ink); }
+.crumbs .sep { opacity: 0.5; }
+.crumbs .here { color: var(--ink); font-weight: 500; }
+.topbar-spacer { flex: 1; }
+.icon-btn { width: 34px; height: 34px; border-radius: var(--r-sm); background: transparent; border: 1px solid transparent; display: grid; place-items: center; color: var(--ink-2); }
+.icon-btn:hover { background: var(--surface-2); color: var(--ink); }
+
+/* Buttons */
+.btn { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: var(--r-sm); border: 1px solid transparent; background: transparent; font-size: 13.5px; font-weight: 500; color: var(--ink); white-space: nowrap; }
+.btn:hover { background: var(--surface-2); }
+.btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); box-shadow: var(--sh-1); }
+.btn.primary:hover { background: var(--accent-strong); border-color: var(--accent-strong); }
+.btn.secondary { background: var(--surface); color: var(--ink); border-color: var(--line-strong); }
+.btn.secondary:hover { background: var(--surface-2); }
+.btn.ghost { color: var(--ink-2); }
+.btn.ghost:hover { color: var(--ink); background: var(--surface-2); }
+.btn.sm { height: 30px; padding: 0 10px; font-size: 12.5px; }
+.btn.lg { height: 42px; padding: 0 18px; font-size: 14px; }
+
+/* Inputs */
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field-label { font-size: 12.5px; font-weight: 500; color: var(--ink-2); display: flex; align-items: center; gap: 6px; }
+.field-label .req { color: var(--accent); }
+.field-hint { font-size: 11.5px; color: var(--ink-3); }
+.input, .textarea, .select { width: 100%; height: 38px; padding: 0 12px; border: 1px solid var(--line-strong); background: var(--surface); border-radius: var(--r-sm); font: inherit; font-size: 13.5px; color: var(--ink); outline: none; transition: border-color .12s, box-shadow .12s; }
+.input::placeholder { color: var(--ink-3); }
+.input:focus, .textarea:focus, .select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.textarea { height: auto; padding: 10px 12px; min-height: 76px; resize: vertical; }
+.input-wrap { position: relative; }
+.input-wrap .input { padding-left: 36px; }
+.input-wrap .lead { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--ink-3); width: 16px; height: 16px; }
+
+/* Badges */
+.badge { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; letter-spacing: 0.01em; white-space: nowrap; }
+.badge .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.badge.compania { background: var(--t-compania-soft); color: var(--t-compania); }
+.badge.festival { background: var(--t-festival-soft); color: var(--t-festival); }
+.badge.distri   { background: var(--t-distri-soft);   color: var(--t-distri); }
+.badge.otro     { background: var(--t-otro-soft);     color: var(--t-otro); }
+.badge.ok       { background: var(--ok-soft);         color: var(--ok); }
+.badge.warn     { background: var(--warn-soft);       color: var(--warn); }
+.badge.danger   { background: var(--danger-soft);     color: var(--danger); }
+.badge.info     { background: var(--info-soft);       color: var(--info); }
+.badge.muted    { background: var(--surface-2);       color: var(--ink-2); }
+.status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-2); font-weight: 500; }
+.status .dot { width: 7px; height: 7px; border-radius: 50%; }
+.status.ok .dot   { background: #4a8a3f; box-shadow: 0 0 0 3px rgba(74,138,63,.18); }
+.status.warn .dot { background: #b3690b; box-shadow: 0 0 0 3px rgba(179,105,11,.18); }
+.status.idle .dot { background: var(--ink-4); box-shadow: 0 0 0 3px rgba(184,174,164,.3); }
+
+/* Card */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); box-shadow: var(--sh-1); }
+.card-hd { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.card-hd h3 { font-size: 13px; font-weight: 600; letter-spacing: -0.005em; margin: 0; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+.card-hd .ico { width: 16px; height: 16px; color: var(--ink-3); }
+.card-bd { padding: 18px; }
+
+/* Avatar */
+.av { width: 40px; height: 40px; border-radius: var(--r-md); display: grid; place-items: center; font-weight: 700; font-size: 14px; letter-spacing: -0.02em; flex-shrink: 0; position: relative; }
+.av.compania { background: var(--t-compania-soft); color: var(--t-compania); }
+.av.festival { background: var(--t-festival-soft); color: var(--t-festival); }
+.av.distri   { background: var(--t-distri-soft);   color: var(--t-distri); }
+.av.otro     { background: var(--t-otro-soft);     color: var(--t-otro); }
+.av.lg { width: 56px; height: 56px; font-size: 20px; border-radius: var(--r-lg); }
+
+/* Page */
+.page { flex: 1; min-height: 0; overflow: auto; padding: 28px 32px 56px; }
+.page-hd { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 24px; }
+.page-hd h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 4px; color: var(--ink); }
+.page-hd .sub { font-size: 13.5px; color: var(--ink-2); }
+.page-hd-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+
+/* Stats */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 22px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+.stat-label { font-size: 11.5px; color: var(--ink-3); font-weight: 500; letter-spacing: 0.02em; text-transform: uppercase; }
+.stat-val { font-size: 24px; font-weight: 700; letter-spacing: -0.025em; color: var(--ink); }
+.stat-delta { font-size: 11.5px; color: var(--ink-3); }
+.stat-delta.up   { color: var(--ok); }
+.stat-delta.warn { color: var(--warn); }
+
+/* Filter bar */
+.filter-bar { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; }
+.filter-bar .input-wrap { flex: 1; max-width: 360px; }
+.tabs { display: flex; gap: 2px; background: var(--surface-2); padding: 3px; border-radius: var(--r-sm); }
+.tabs button { height: 28px; padding: 0 12px; border: 0; background: transparent; border-radius: 5px; font-size: 12.5px; font-weight: 500; color: var(--ink-2); }
+.tabs button.active { background: var(--surface); color: var(--ink); box-shadow: var(--sh-1); }
+.tabs button .ct { display: inline-block; margin-left: 6px; font-size: 10.5px; font-weight: 600; color: var(--ink-3); }
+.tabs button.active .ct { color: var(--accent-strong); }
+
+/* List */
+.list { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; }
+.list-hd, .row { display: grid; grid-template-columns: minmax(0, 2.4fr) 1.2fr 1.2fr 1fr 110px; align-items: center; gap: 16px; padding: 0 18px; }
+.list-hd { height: 40px; background: var(--surface-2); border-bottom: 1px solid var(--line); font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
+.row { height: var(--row-h); border-bottom: 1px solid var(--line); cursor: pointer; transition: background .08s; }
+.row:last-child { border-bottom: 0; }
+.row:hover { background: var(--surface-2); }
+.row-main { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.row-name { font-weight: 600; font-size: 14px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row-meta { font-size: 12px; color: var(--ink-3); display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+.row-meta .nif { font-family: var(--font-mono); font-size: 11.5px; }
+.row-end { display: flex; justify-content: flex-end; align-items: center; gap: 6px; }
+.row-loc { font-size: 13px; color: var(--ink-2); display: flex; align-items: center; gap: 6px; }
+
+/* Utility */
+.mono   { font-family: var(--font-mono); }
+.muted  { color: var(--ink-3); }
+.kbd { display: inline-flex; align-items: center; height: 18px; min-width: 18px; padding: 0 4px; border-radius: 4px; border: 1px solid var(--line-strong); background: var(--surface); font-family: var(--font-mono); font-size: 11px; color: var(--ink-2); }
+
+/* Design Canvas */
+.dc-editable{cursor:text;outline:none;white-space:nowrap;border-radius:3px;padding:0 2px;margin:0 -2px}
+.dc-editable:focus{background:#fff;box-shadow:0 0 0 1.5px #c96442}
+[data-dc-slot]{transition:transform .18s cubic-bezier(.2,.7,.3,1)}
+[data-dc-slot].dc-dragging{transition:none;z-index:10;pointer-events:none}
+[data-dc-slot].dc-dragging .dc-card{box-shadow:0 12px 40px rgba(0,0,0,.25),0 0 0 2px #c96442;transform:scale(1.02)}
+.dc-card{transition:box-shadow .15s,transform .15s}
+.dc-card *{scrollbar-width:none}
+.dc-card *::-webkit-scrollbar{display:none}
+.dc-labelrow{display:flex;align-items:center;gap:4px;height:24px}
+.dc-grip{cursor:grab;display:flex;align-items:center;padding:5px 4px;border-radius:4px;transition:background .12s}
+.dc-grip:hover{background:rgba(0,0,0,.08)}
+.dc-grip:active{cursor:grabbing}
+.dc-labeltext{cursor:pointer;border-radius:4px;padding:3px 6px;display:flex;align-items:center;transition:background .12s}
+.dc-labeltext:hover{background:rgba(0,0,0,.05)}
+.dc-expand{position:absolute;bottom:100%;right:0;margin-bottom:5px;z-index:2;opacity:0;transition:opacity .12s,background .12s;width:22px;height:22px;border-radius:5px;border:none;cursor:pointer;padding:0;background:transparent;color:rgba(60,50,40,.7);display:flex;align-items:center;justify-content:center}
+.dc-expand:hover{background:rgba(0,0,0,.06);color:#2a251f}
+[data-dc-slot]:hover .dc-expand{opacity:1}
+
+/* Tweaks panel */
+.twk-panel{position:fixed;right:16px;bottom:16px;z-index:2147483646;width:280px;max-height:calc(100vh - 32px);display:flex;flex-direction:column;background:rgba(250,249,247,.78);color:#29261b;-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);border:.5px solid rgba(255,255,255,.6);border-radius:14px;box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 12px 40px rgba(0,0,0,.18);font:11.5px/1.4 ui-sans-serif,system-ui,-apple-system,sans-serif;overflow:hidden}
+.twk-hd{display:flex;align-items:center;justify-content:space-between;padding:10px 8px 10px 14px;cursor:move;user-select:none}
+.twk-hd b{font-size:12px;font-weight:600;letter-spacing:.01em}
+.twk-x{appearance:none;border:0;background:transparent;color:rgba(41,38,27,.55);width:22px;height:22px;border-radius:6px;cursor:default;font-size:13px;line-height:1}
+.twk-x:hover{background:rgba(0,0,0,.06);color:#29261b}
+.twk-body{padding:2px 14px 14px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;overflow-x:hidden;min-height:0;scrollbar-width:thin;scrollbar-color:rgba(0,0,0,.15) transparent}
+.twk-row{display:flex;flex-direction:column;gap:5px}
+.twk-row-h{flex-direction:row;align-items:center;justify-content:space-between;gap:10px}
+.twk-lbl{display:flex;justify-content:space-between;align-items:baseline;color:rgba(41,38,27,.72)}
+.twk-lbl>span:first-child{font-weight:500}
+.twk-sect{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:rgba(41,38,27,.45);padding:10px 0 0}
+.twk-sect:first-child{padding-top:0}
+.twk-field{appearance:none;width:100%;height:26px;padding:0 8px;border:.5px solid rgba(0,0,0,.1);border-radius:7px;background:rgba(255,255,255,.6);color:inherit;font:inherit;outline:none}
+.twk-field:focus{border-color:rgba(0,0,0,.25);background:rgba(255,255,255,.85)}
+select.twk-field{padding-right:22px;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path fill='rgba(0,0,0,.5)' d='M0 0h10L5 6z'/></svg>");background-repeat:no-repeat;background-position:right 8px center}
+.twk-seg{position:relative;display:flex;padding:2px;border-radius:8px;background:rgba(0,0,0,.06);user-select:none}
+.twk-seg-thumb{position:absolute;top:2px;bottom:2px;border-radius:6px;background:rgba(255,255,255,.9);box-shadow:0 1px 2px rgba(0,0,0,.12);transition:left .15s cubic-bezier(.3,.7,.4,1),width .15s}
+.twk-seg.dragging .twk-seg-thumb{transition:none}
+.twk-seg button{appearance:none;position:relative;z-index:1;flex:1;border:0;background:transparent;color:inherit;font:inherit;font-weight:500;min-height:22px;border-radius:6px;cursor:default;padding:4px 6px;line-height:1.2;overflow-wrap:anywhere}
+.twk-toggle{position:relative;width:32px;height:18px;border:0;border-radius:999px;background:rgba(0,0,0,.15);transition:background .15s;cursor:default;padding:0}
+.twk-toggle[data-on="1"]{background:#34c759}
+.twk-toggle i{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
+.twk-toggle[data-on="1"] i{transform:translateX(14px)}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" data-presets="react">
+// ── Icons ──────────────────────────────────────────────────────────────────
+const Ico = ({ d, size = 18, fill = "none", strokeWidth = 1.6, style }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill={fill}
+       stroke="currentColor" strokeWidth={strokeWidth}
+       strokeLinecap="round" strokeLinejoin="round" style={style}>
+    {typeof d === "string" ? <path d={d} /> : d}
+  </svg>
+);
+const I = {
+  search:   (p) => <Ico {...p} d="M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM21 21l-4.3-4.3" />,
+  plus:     (p) => <Ico {...p} d="M12 5v14M5 12h14" />,
+  filter:   (p) => <Ico {...p} d="M4 5h16M7 12h10M10 19h4" />,
+  download: (p) => <Ico {...p} d="M12 4v12M6 12l6 6 6-6M4 20h16" />,
+  bell:     (p) => <Ico {...p} d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9zM10 21a2 2 0 0 0 4 0" />,
+  pencil:   (p) => <Ico {...p} d="M12 20h9M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z" />,
+  check:    (p) => <Ico {...p} d="M5 12l5 5L20 7" />,
+  x:        (p) => <Ico {...p} d="M6 6l12 12M18 6L6 18" />,
+  chevR:    (p) => <Ico {...p} d="M9 6l6 6-6 6" />,
+  chevL:    (p) => <Ico {...p} d="M15 6l-6 6 6 6" />,
+  chevD:    (p) => <Ico {...p} d="M6 9l6 6 6-6" />,
+  arrowL:   (p) => <Ico {...p} d="M19 12H5M12 5l-7 7 7 7" />,
+  arrowR:   (p) => <Ico {...p} d="M5 12h14M12 5l7 7-7 7" />,
+  pin:      (p) => <Ico {...p} d="M12 21s7-7 7-12a7 7 0 1 0-14 0c0 5 7 12 7 12zM12 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" />,
+  mail:     (p) => <Ico {...p} d="M3 7l9 6 9-6M3 7v10a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V7M3 7a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1" />,
+  phone:    (p) => <Ico {...p} d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.6a2 2 0 0 1-.5 2.1L8 9.6a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.8.3 1.7.5 2.6.6a2 2 0 0 1 1.7 2z" />,
+  building: (p) => <Ico {...p} d="M3 21h18M5 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M16 9h3a2 2 0 0 1 2 2v10M9 7h2M9 11h2M9 15h2" />,
+  euro:     (p) => <Ico {...p} d="M18 7a6 6 0 0 0-9 1m0 8a6 6 0 0 0 9 1M4 10h8M4 14h7" />,
+  user:     (p) => <Ico {...p} d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" />,
+  users:    (p) => <Ico {...p} d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8" />,
+  list:     (p) => <Ico {...p} d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />,
+  calendar: (p) => <Ico {...p} d="M3 9h18M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM8 3v4M16 3v4" />,
+  alert:    (p) => <Ico {...p} d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />,
+  inbox:    (p) => <Ico {...p} d="M22 12h-6l-2 3h-4l-2-3H2M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z" />,
+  layers:   (p) => <Ico {...p} d="M12 2 2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />,
+  sort:     (p) => <Ico {...p} d="M8 4v16M4 8l4-4 4 4M16 20V4M20 16l-4 4-4-4" />,
+  more:     (p) => <Ico {...p} d="M5 12h.01M12 12h.01M19 12h.01" strokeWidth="2.5" />,
+  copy:     (p) => <Ico {...p} d="M9 9h11a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1zM5 15H4a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1h11a1 1 0 0 1 1 1v1" />,
+};
+
+// ── Shared data & chrome ───────────────────────────────────────────────────
+const NAV = [
+  { section: "Socios" },
+  { id: "list",       label: "Todos los socios",  icon: "users",    count: 87 },
+  { id: "types",      label: "Por tipo",           icon: "layers" },
+  { id: "pending",    label: "Pagos pendientes",   icon: "alert",    count: 6 },
+  { id: "interested", label: "Interesados",        icon: "inbox",    count: 12 },
+  { section: "Gestión" },
+  { id: "new",        label: "Nuevo socio",        icon: "plus" },
+  { id: "events",     label: "Asambleas",          icon: "calendar" },
+  { id: "billing",    label: "Cuotas",             icon: "euro" },
+];
+
+const TYPES = {
+  compania: { label: "Compañía",     short: "Cía" },
+  festival: { label: "Festival",     short: "Fest" },
+  distri:   { label: "Distribuidora",short: "Distri" },
+  otro:     { label: "Otro",         short: "Otro" },
+};
+
+const MEMBERS = [
+  { id:1, name:"Txaranga Erreka",      city:"Bilbao",          prov:"Bizkaia",  type:"compania", status:"activo",    nif:"G-95201347", joined:"2018", fee:240, contact:"Aitor Beitia",   email:"info@txarangaerreka.eus",  phone:"+34 944 21 18 03" },
+  { id:2, name:"Compañía La Fura",     city:"Barcelona",       prov:"Cataluña", type:"compania", status:"activo",    nif:"B-08442119", joined:"2014", fee:360, contact:"Núria Comas",    email:"produccio@lafura.cat",     phone:"+34 933 02 47 81" },
+  { id:3, name:"Festival Kalealdia",   city:"Vitoria-Gasteiz", prov:"Araba",    type:"festival", status:"activo",    nif:"G-01388420", joined:"2009", fee:480, contact:"Iratxe Mendiola",email:"festival@kalealdia.eus",   phone:"+34 945 16 22 44" },
+  { id:4, name:"Hortzmuga Teatroa",    city:"Mungia",          prov:"Bizkaia",  type:"compania", status:"pendiente", nif:"G-48913307", joined:"2011", fee:240, contact:"Maialen Solana", email:"kontaktua@hortzmuga.eus",  phone:"+34 946 74 03 12" },
+  { id:5, name:"Sondika Distrib.",     city:"Sondika",         prov:"Bizkaia",  type:"distri",   status:"activo",    nif:"B-95710228", joined:"2020", fee:180, contact:"Jon Etxeberria", email:"hola@sondikadistri.com",   phone:"+34 944 53 81 60" },
+  { id:6, name:"Festival Umore Azoka", city:"Leioa",           prov:"Bizkaia",  type:"festival", status:"pendiente", nif:"G-48201155", joined:"2007", fee:480, contact:"Garbiñe Ortuzar",email:"info@umoreazoka.org",      phone:"+34 944 80 30 21" },
+  { id:7, name:"Markeliñe",            city:"Mungia",          prov:"Bizkaia",  type:"compania", status:"activo",    nif:"G-48556712", joined:"2002", fee:240, contact:"Iñigo Aranbarri", email:"produkzioa@markeline.com", phone:"+34 946 74 23 18" },
+  { id:8, name:"Trapu Zaharra",        city:"Donostia",        prov:"Gipuzkoa", type:"compania", status:"activo",    nif:"G-20910344", joined:"2013", fee:240, contact:"Xabier Olano",   email:"info@trapuzaharra.eus",    phone:"+34 943 31 47 90" },
+  { id:9, name:"Zirika Zirkus",        city:"Bilbao",          prov:"Bizkaia",  type:"otro",     status:"activo",    nif:"G-95812077", joined:"2019", fee:120, contact:"Lucia Gago",     email:"kaixo@zirikazirkus.eus",   phone:"+34 944 27 09 53" },
+];
+
+const INTERESTED_DATA = [
+  { id:100, name:"Kolektibo Ezpalak",       city:"Galdakao",  type:"compania", date:"12 abr 2026", source:"Formulario web", contact:"Ainhoa Bilbao",  email:"info@ezpalak.eus",           note:"Conocidos a través de Iratxe Mendiola en Kalealdia. Quieren información sobre la cuota anual y el proceso de admisión." },
+  { id:101, name:"La Pájara Producciones",  city:"Madrid",    type:"distri",   date:"08 abr 2026", source:"Email directo",  contact:"Carlos Méndez",  email:"carlos@lapajara.es",          note:"Distribuidora de Madrid interesada en presentar dos compañías nuevas en circuitos del País Vasco. Han pedido una llamada." },
+  { id:102, name:"Bilboko Kalez Kale",      city:"Bilbao",    type:"festival", date:"02 abr 2026", source:"Asamblea",       contact:"Itziar Garai",   email:"produkzioa@bilboeskena.eus",  note:"Se presentaron en la última asamblea. Pendiente recibir documentación legal del festival." },
+  { id:103, name:"Trasto Teatroa",          city:"Barakaldo", type:"compania", date:"27 mar 2026", source:"Formulario web", contact:"Mikel Lazkano",  email:"trastoteatroa@gmail.com",     note:"Compañía joven de Barakaldo. Necesitan acompañamiento para tramitar el alta como asociación cultural." },
+];
+
+function initials(name) { return name.split(" ").map(w => w[0]).slice(0,2).join(""); }
+
+function Sidebar({ active, collapsed }) {
+  return (
+    <aside className={"sb" + (collapsed ? " collapsed" : "")}>
+      <div className="sb-brand">
+        <div className="sb-logo">A</div>
+        <div>
+          <div className="sb-brand-name">Artekale</div>
+          <div className="sb-brand-sub">Bizkaiko kale arteak</div>
+        </div>
+      </div>
+      <nav className="sb-nav">
+        {NAV.map((n, i) => n.section ? (
+          <div key={i} className="sb-section">{n.section}</div>
+        ) : (
+          <a key={n.id} className={"sb-item" + (n.id === active ? " active" : "")}>
+            <span className="sb-icon">{I[n.icon]({ size: 16 })}</span>
+            <span className="sb-label">{n.label}</span>
+            {n.count != null && <span className="sb-count">{n.count}</span>}
+          </a>
+        ))}
+      </nav>
+      <div className="sb-foot">
+        <div className="sb-avatar">MA</div>
+        <div className="sb-foot-meta">
+          <b>Maite Aguirre</b>
+          <span>Coordinación</span>
+        </div>
+      </div>
+    </aside>
+  );
+}
+
+function Topbar({ crumbs, actions }) {
+  return (
+    <div className="topbar">
+      <div className="crumbs">
+        {crumbs.map((c, i) => (
+          <React.Fragment key={i}>
+            {i > 0 && <span className="sep">/</span>}
+            {i === crumbs.length - 1 ? <span className="here">{c}</span> : <a>{c}</a>}
+          </React.Fragment>
+        ))}
+      </div>
+      <div className="topbar-spacer" />
+      <button className="icon-btn">{I.search({ size: 16 })}</button>
+      <button className="icon-btn">{I.bell({ size: 16 })}</button>
+      {actions}
+    </div>
+  );
+}
+
+function TypeBadge({ type }) {
+  return <span className={"badge " + type}><span className="dot" />{TYPES[type].label}</span>;
+}
+function StatusPill({ status }) {
+  const map = { activo: ["ok","Activo"], pendiente: ["warn","Cuota pendiente"], interesado: ["idle","Interesado"], inactivo: ["idle","Inactivo"] };
+  const [cls, label] = map[status] || ["idle", status];
+  return <span className={"status " + cls}><span className="dot" />{label}</span>;
+}
+
+// ── Screen 1: Listado ──────────────────────────────────────────────────────
+function ScreenList({ collapsed }) {
+  return (
+    <div className="ak">
+      <Sidebar active="list" collapsed={collapsed} />
+      <div className="main">
+        <Topbar crumbs={["Socios","Todos los socios"]}
+          actions={<>
+            <button className="btn ghost sm">{I.download({ size:14 })} Exportar</button>
+            <button className="btn primary sm">{I.plus({ size:14 })} Nuevo socio</button>
+          </>} />
+        <div className="page">
+          <div className="page-hd">
+            <div><h1>Socios</h1><div className="sub">Gestión de las personas y entidades asociadas a Artekale.</div></div>
+          </div>
+          <div className="stats">
+            <div className="stat"><div className="stat-label">Socios totales</div><div className="stat-val">87</div><div className="stat-delta up">+4 este trimestre</div></div>
+            <div className="stat"><div className="stat-label">Activos</div><div className="stat-val">81</div><div className="stat-delta">93% del total</div></div>
+            <div className="stat"><div className="stat-label">Cuota pendiente</div><div className="stat-val" style={{color:"var(--warn)"}}>6</div><div className="stat-delta warn">Última revisión 22 abr</div></div>
+            <div className="stat"><div className="stat-label">Interesados</div><div className="stat-val">12</div><div className="stat-delta">3 desde la última asamblea</div></div>
+          </div>
+          <div className="filter-bar">
+            <div className="input-wrap">
+              <span className="lead">{I.search({ size:16 })}</span>
+              <input className="input" placeholder="Buscar por nombre, NIF, contacto…" />
+            </div>
+            <div className="tabs">
+              <button className="active">Todos<span className="ct">87</span></button>
+              <button>Compañía<span className="ct">52</span></button>
+              <button>Festival<span className="ct">11</span></button>
+              <button>Distribuidora<span className="ct">9</span></button>
+              <button>Otro<span className="ct">15</span></button>
+            </div>
+            <div style={{flex:1}} />
+            <button className="btn secondary sm">{I.filter({ size:14 })} Filtros</button>
+            <button className="btn ghost sm">{I.sort({ size:14 })} Orden</button>
+          </div>
+          <div className="list">
+            <div className="list-hd"><div>Socio</div><div>Tipo</div><div>Localización</div><div>Estado</div><div style={{textAlign:"right"}}>Acciones</div></div>
+            {MEMBERS.slice(0,7).map(m => (
+              <div className="row" key={m.id}>
+                <div className="row-main">
+                  <div className={"av " + m.type}>{initials(m.name)}</div>
+                  <div style={{minWidth:0}}>
+                    <div className="row-name">{m.name}</div>
+                    <div className="row-meta"><span className="nif">{m.nif}</span><span style={{opacity:.4}}>·</span><span>Socio desde {m.joined}</span></div>
+                  </div>
+                </div>
+                <div><TypeBadge type={m.type} /></div>
+                <div className="row-loc">{I.pin({ size:14, style:{color:"var(--ink-3)"} })}<span>{m.city}<span className="muted" style={{marginLeft:4}}>· {m.prov}</span></span></div>
+                <div><StatusPill status={m.status} /></div>
+                <div className="row-end"><button className="btn ghost sm">Ver detalle {I.chevR({ size:14 })}</button></div>
+              </div>
+            ))}
+          </div>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginTop:14,fontSize:12.5,color:"var(--ink-3)"}}>
+            <span>Mostrando 7 de 87 socios</span>
+            <div style={{display:"flex",gap:6,alignItems:"center"}}>
+              <button className="btn ghost sm" disabled style={{opacity:.4}}>{I.chevL({ size:14 })}</button>
+              <span className="kbd">1</span>
+              <span>de 13</span>
+              <button className="btn ghost sm">{I.chevR({ size:14 })}</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Screen 2: Ficha ────────────────────────────────────────────────────────
+function EditableCard({ icon, title, children, editing }) {
+  return (
+    <div className="card">
+      <div className="card-hd">
+        <span className="ico">{I[icon]({ size:14 })}</span>
+        <h3>{title}</h3>
+        <div style={{flex:1}} />
+        {editing ? (
+          <><button className="btn ghost sm">Cancelar</button><button className="btn primary sm">{I.check({ size:14 })} Guardar</button></>
+        ) : (
+          <button className="btn ghost sm">{I.pencil({ size:14 })} Editar</button>
+        )}
+      </div>
+      <div className="card-bd">{children}</div>
+    </div>
+  );
+}
+function FieldRow({ label, value, mono }) {
+  return (
+    <div style={{display:"grid",gridTemplateColumns:"140px 1fr",gap:12,padding:"10px 0",borderBottom:"1px dashed var(--line)"}}>
+      <div style={{fontSize:12,color:"var(--ink-3)",fontWeight:500}}>{label}</div>
+      <div className={mono ? "mono" : ""} style={{fontSize:13.5,color:"var(--ink)"}}>{value}</div>
+    </div>
+  );
+}
+function ScreenDetail({ collapsed }) {
+  const m = MEMBERS[0];
+  return (
+    <div className="ak">
+      <Sidebar active="list" collapsed={collapsed} />
+      <div className="main">
+        <Topbar crumbs={["Socios","Todos los socios",m.name]}
+          actions={<button className="btn ghost sm">{I.more({ size:16 })}</button>} />
+        <div className="page">
+          <div style={{display:"flex",gap:18,alignItems:"flex-start",marginBottom:24}}>
+            <div className={"av lg " + m.type}>TE</div>
+            <div style={{flex:1,minWidth:0}}>
+              <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:4}}>
+                <h1 style={{margin:0,fontSize:26,fontWeight:700,letterSpacing:"-0.02em"}}>{m.name}</h1>
+                <TypeBadge type={m.type} /><StatusPill status={m.status} />
+              </div>
+              <div style={{fontSize:13.5,color:"var(--ink-2)",display:"flex",gap:14,alignItems:"center"}}>
+                <span style={{display:"flex",alignItems:"center",gap:6}}>{I.pin({ size:13 })} {m.city}, {m.prov}</span>
+                <span style={{opacity:.3}}>·</span>
+                <span className="mono" style={{fontSize:12.5}}>{m.nif}</span>
+                <span style={{opacity:.3}}>·</span>
+                <span>Socio desde {m.joined}</span>
+              </div>
+            </div>
+            <div style={{display:"flex",gap:8}}>
+              <button className="btn secondary sm">{I.mail({ size:14 })} Contactar</button>
+              <button className="btn secondary sm">{I.copy({ size:14 })} Duplicar</button>
+              <button className="btn primary sm">{I.pencil({ size:14 })} Editar todo</button>
+            </div>
+          </div>
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:16}}>
+            <div style={{gridColumn:"1 / -1"}}>
+              <EditableCard icon="building" title="Información general" editing>
+                <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:14}}>
+                  <div className="field"><label className="field-label">Nombre legal <span className="req">*</span></label><input className="input" defaultValue="Txaranga Erreka Kultur Elkartea" /></div>
+                  <div className="field"><label className="field-label">Nombre comercial</label><input className="input" defaultValue="Txaranga Erreka" /></div>
+                  <div className="field"><label className="field-label">CIF / NIF <span className="req">*</span></label><input className="input mono" defaultValue="G-95201347" /></div>
+                  <div className="field"><label className="field-label">Tipo de socio <span className="req">*</span></label>
+                    <select className="select" defaultValue="compania">
+                      <option value="compania">Compañía</option><option value="festival">Festival</option>
+                      <option value="distri">Distribuidora</option><option value="otro">Otro</option>
+                    </select>
+                  </div>
+                  <div className="field" style={{gridColumn:"1 / -1"}}><label className="field-label">Descripción</label><textarea className="textarea" defaultValue="Compañía de teatro de calle y txaranga afincada en Bilbao. Especializada en pasacalles, performances participativas y espectáculos de medio formato." /></div>
+                </div>
+              </EditableCard>
+            </div>
+            <EditableCard icon="phone" title="Contacto">
+              <FieldRow label="Persona contacto" value={m.contact} />
+              <FieldRow label="Email" value={m.email} mono />
+              <FieldRow label="Teléfono" value={m.phone} mono />
+              <FieldRow label="Web" value="txarangaerreka.eus" mono />
+              <div style={{display:"grid",gridTemplateColumns:"140px 1fr",gap:12,padding:"10px 0"}}>
+                <div style={{fontSize:12,color:"var(--ink-3)",fontWeight:500}}>Redes</div>
+                <div style={{display:"flex",gap:6}}><span className="badge muted">@txarangaerreka</span><span className="badge muted">IG · 4.2k</span></div>
+              </div>
+            </EditableCard>
+            <EditableCard icon="pin" title="Dirección fiscal">
+              <FieldRow label="Calle" value="Iturribide kalea 22, 3º D" />
+              <FieldRow label="C.P. / Población" value="48006 · Bilbao" />
+              <FieldRow label="Provincia" value="Bizkaia" />
+              <FieldRow label="País" value="España" />
+            </EditableCard>
+            <EditableCard icon="euro" title="Cuota anual">
+              <div style={{display:"flex",alignItems:"baseline",gap:8,marginBottom:12}}>
+                <span style={{fontSize:28,fontWeight:700,letterSpacing:"-0.02em"}}>240 €</span>
+                <span className="muted" style={{fontSize:12}}>/ año · ejercicio 2026</span>
+              </div>
+              <FieldRow label="Concepto" value="Cuota Compañía" />
+              <FieldRow label="Forma de pago" value="Domiciliación SEPA" />
+              <FieldRow label="IBAN" value="ES12 **** **** **** **** 0347" mono />
+              <FieldRow label="Estado" value={<span className="badge ok"><span className="dot" />Pagado · 14 ene 2026</span>} />
+            </EditableCard>
+            <EditableCard icon="users" title="Comisión y participación">
+              <FieldRow label="Comisión" value="Programación" />
+              <FieldRow label="Rol" value="Vocal" />
+              <FieldRow label="Asambleas asistidas" value="11 / 12 (2025)" />
+              <FieldRow label="Última asistencia" value="Asamblea 14 mar 2026" />
+            </EditableCard>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Screen 3: Alta ─────────────────────────────────────────────────────────
+function StepIndicator({ current = 1 }) {
+  const steps = [
+    { n:1, label:"Información general" }, { n:2, label:"Contacto" },
+    { n:3, label:"Dirección fiscal" },    { n:4, label:"Cuota y pago" },
+    { n:5, label:"Comisión" },            { n:6, label:"Revisar" },
+  ];
+  return (
+    <div style={{display:"flex",alignItems:"center",marginBottom:28}}>
+      {steps.map((s, i) => {
+        const done = s.n < current, active = s.n === current;
+        return (
+          <React.Fragment key={s.n}>
+            <div style={{display:"flex",alignItems:"center",gap:10}}>
+              <div style={{width:28,height:28,borderRadius:"50%",display:"grid",placeItems:"center",fontSize:12,fontWeight:600,background:done?"var(--accent)":active?"var(--accent-tint)":"var(--surface-2)",color:done?"#fff":active?"var(--accent-strong)":"var(--ink-3)",border:active?"1.5px solid var(--accent)":"1.5px solid transparent"}}>
+                {done ? I.check({ size:14 }) : s.n}
+              </div>
+              <div style={{fontSize:12.5,fontWeight:active?600:500,color:active?"var(--ink)":done?"var(--ink-2)":"var(--ink-3)"}}>{s.label}</div>
+            </div>
+            {i < steps.length - 1 && <div style={{flex:1,height:1,background:done?"var(--accent)":"var(--line)",margin:"0 14px"}} />}
+          </React.Fragment>
+        );
+      })}
+    </div>
+  );
+}
+function ScreenCreate({ collapsed }) {
+  return (
+    <div className="ak">
+      <Sidebar active="new" collapsed={collapsed} />
+      <div className="main" style={{position:"relative"}}>
+        <Topbar crumbs={["Socios","Nuevo socio"]} />
+        <div className="page" style={{paddingBottom:96}}>
+          <div className="page-hd">
+            <div><h1>Nuevo socio</h1><div className="sub">Alta de una nueva entidad asociada a Artekale.</div></div>
+            <div className="page-hd-actions"><span className="status idle"><span className="dot" />Borrador guardado · hace 2 min</span></div>
+          </div>
+          <StepIndicator current={1} />
+          <div style={{maxWidth:820}}>
+            <div className="card">
+              <div className="card-hd">
+                <span className="ico">{I.building({ size:14 })}</span>
+                <h3>Información general</h3>
+                <div style={{flex:1}} />
+                <span className="muted" style={{fontSize:12}}>Paso 1 de 6</span>
+              </div>
+              <div className="card-bd" style={{padding:24}}>
+                <p style={{margin:"0 0 18px",fontSize:13.5,color:"var(--ink-2)",maxWidth:580}}>
+                  Datos identificativos de la entidad. Los campos marcados con <span style={{color:"var(--accent)"}}>*</span> son obligatorios para completar el alta.
+                </p>
+                <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:16}}>
+                  <div className="field" style={{gridColumn:"1 / -1"}}>
+                    <label className="field-label">Nombre legal <span className="req">*</span></label>
+                    <input className="input" placeholder="p. ej. Hortzmuga Teatroa Kultur Elkartea" />
+                    <div className="field-hint">Tal y como figura en los estatutos o el registro mercantil.</div>
+                  </div>
+                  <div className="field"><label className="field-label">Nombre comercial</label><input className="input" placeholder="Nombre con el que se conoce la entidad" /></div>
+                  <div className="field"><label className="field-label">CIF / NIF <span className="req">*</span></label><input className="input mono" placeholder="G-00000000" /></div>
+                  <div className="field">
+                    <label className="field-label">Tipo de socio <span className="req">*</span></label>
+                    <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>
+                      {Object.entries(TYPES).map(([k, v], i) => (
+                        <label key={k} style={{display:"flex",alignItems:"center",gap:10,padding:"10px 12px",border:"1px solid "+(i===0?"var(--accent)":"var(--line-strong)"),background:i===0?"var(--accent-tint)":"var(--surface)",borderRadius:"var(--r-sm)",cursor:"pointer",fontSize:13,fontWeight:500}}>
+                          <span style={{width:14,height:14,borderRadius:"50%",border:"1.5px solid "+(i===0?"var(--accent)":"var(--line-strong)"),background:i===0?"var(--accent)":"transparent",boxShadow:i===0?"inset 0 0 0 3px var(--accent-tint)":"none"}} />
+                          {v.label}
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="field"><label className="field-label">Año de fundación</label><input className="input" placeholder="2024" /></div>
+                  <div className="field"><label className="field-label">Idioma principal</label>
+                    <select className="select" defaultValue="eu"><option value="eu">Euskera</option><option value="es">Castellano</option><option value="bi">Bilingüe</option></select>
+                  </div>
+                  <div className="field" style={{gridColumn:"1 / -1"}}>
+                    <label className="field-label">Descripción breve</label>
+                    <textarea className="textarea" placeholder="Una o dos frases que describan la actividad de la entidad…" />
+                    <div className="field-hint">Visible en la ficha pública del directorio. Máx. 280 caracteres.</div>
+                  </div>
+                  <div className="field" style={{gridColumn:"1 / -1"}}>
+                    <label className="field-label">Etiquetas / disciplinas</label>
+                    <div style={{display:"flex",flexWrap:"wrap",gap:6,padding:"8px 10px",border:"1px solid var(--line-strong)",borderRadius:"var(--r-sm)",background:"var(--surface)",minHeight:44}}>
+                      <span className="badge muted">Teatro de calle {I.x({ size:10 })}</span>
+                      <span className="badge muted">Pasacalles {I.x({ size:10 })}</span>
+                      <span className="badge muted">Performance {I.x({ size:10 })}</span>
+                      <span style={{fontSize:12.5,color:"var(--ink-3)",padding:"2px 4px"}}>Añadir etiqueta…</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style={{position:"absolute",left:0,right:0,bottom:0,height:64,padding:"0 32px",background:"var(--surface)",borderTop:"1px solid var(--line)",display:"flex",alignItems:"center",justifyContent:"space-between",boxShadow:"0 -4px 16px rgba(40,30,20,.04)"}}>
+          <button className="btn ghost">Cancelar y descartar</button>
+          <div style={{display:"flex",gap:8}}>
+            <button className="btn secondary">Guardar borrador</button>
+            <button className="btn ghost" disabled style={{opacity:.4}}>{I.arrowL({ size:14 })} Anterior</button>
+            <button className="btn primary">Continuar a Contacto {I.arrowR({ size:14 })}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Screen 4: Pagos pendientes ─────────────────────────────────────────────
+function ScreenPending({ collapsed }) {
+  const pending = [
+    { ...MEMBERS[3], days:22, amount:240, period:"2026 · anual", reminders:2, last:"18 abr 2026" },
+    { ...MEMBERS[5], days:14, amount:480, period:"2026 · anual", reminders:1, last:"20 abr 2026" },
+    { name:"Antzerki Sortzaileak", city:"Getxo",    prov:"Bizkaia", type:"compania", days:9,  amount:240, period:"2026 · anual", reminders:1, last:"22 abr 2026" },
+    { name:"Bilbao Eskena",        city:"Bilbao",   prov:"Bizkaia", type:"festival", days:6,  amount:480, period:"2026 · anual", reminders:0, last:"—" },
+    { name:"Lekeitio Distri",      city:"Lekeitio", prov:"Bizkaia", type:"distri",   days:3,  amount:180, period:"2026 · anual", reminders:0, last:"—" },
+    { name:"Kabia Kultur Etxea",   city:"Durango",  prov:"Bizkaia", type:"otro",     days:1,  amount:120, period:"2026 · anual", reminders:0, last:"—" },
+  ];
+  const total = pending.reduce((s,p) => s + p.amount, 0);
+  const sev = (d) => d > 20 ? "danger" : d > 10 ? "warn" : "info";
+  return (
+    <div className="ak">
+      <Sidebar active="pending" collapsed={collapsed} />
+      <div className="main">
+        <Topbar crumbs={["Socios","Pagos pendientes"]}
+          actions={<>
+            <button className="btn ghost sm">{I.download({ size:14 })} Exportar</button>
+            <button className="btn primary sm">{I.mail({ size:14 })} Enviar recordatorio</button>
+          </>} />
+        <div className="page">
+          <div className="page-hd"><div><h1>Pagos pendientes</h1><div className="sub">Socios con cuotas del ejercicio actual sin abonar.</div></div></div>
+          <div style={{display:"grid",gridTemplateColumns:"1.2fr 1fr 1fr 1fr",gap:12,marginBottom:22}}>
+            <div className="stat" style={{background:"var(--accent-tint)",border:"1px solid var(--accent-soft)"}}>
+              <div className="stat-label" style={{color:"var(--accent-strong)"}}>Importe pendiente</div>
+              <div className="stat-val" style={{color:"var(--accent-strong)"}}>{total.toLocaleString("es-ES")} €</div>
+              <div className="stat-delta" style={{color:"var(--accent-strong)",opacity:.8}}>{pending.length} socios · ejercicio 2026</div>
+            </div>
+            <div className="stat"><div className="stat-label">+ de 20 días</div><div className="stat-val" style={{color:"var(--danger)"}}>{pending.filter(p=>p.days>20).length}</div><div className="stat-delta">Requiere contacto telefónico</div></div>
+            <div className="stat"><div className="stat-label">10–20 días</div><div className="stat-val" style={{color:"var(--warn)"}}>{pending.filter(p=>p.days>10&&p.days<=20).length}</div><div className="stat-delta">Segundo recordatorio</div></div>
+            <div className="stat"><div className="stat-label">Menos de 10 días</div><div className="stat-val">{pending.filter(p=>p.days<=10).length}</div><div className="stat-delta">Primer aviso automático</div></div>
+          </div>
+          <div style={{display:"flex",alignItems:"flex-start",gap:12,padding:"12px 16px",background:"var(--warn-soft)",border:"1px solid #e9c98a",borderRadius:"var(--r-md)",marginBottom:16}}>
+            <span style={{color:"var(--warn)",marginTop:2}}>{I.alert({ size:16 })}</span>
+            <div style={{flex:1}}>
+              <div style={{fontWeight:600,fontSize:13.5}}>2 socios con más de 20 días de retraso</div>
+              <div style={{fontSize:12.5,color:"var(--ink-2)",marginTop:2}}>Los estatutos prevén la suspensión temporal tras 30 días sin pago. Considerar una llamada o reunión antes de ese plazo.</div>
+            </div>
+            <button className="btn ghost sm">Ver protocolo</button>
+            <button className="btn ghost sm">{I.x({ size:14 })}</button>
+          </div>
+          <div className="list">
+            <div className="list-hd" style={{gridTemplateColumns:"minmax(0,2.2fr) 1fr 1fr 0.9fr 200px"}}><div>Socio</div><div>Periodo</div><div>Importe</div><div>Retraso</div><div style={{textAlign:"right"}}>Acciones</div></div>
+            {pending.map((p,i) => (
+              <div className="row" key={i} style={{gridTemplateColumns:"minmax(0,2.2fr) 1fr 1fr 0.9fr 200px"}}>
+                <div className="row-main">
+                  <div className={"av " + p.type}>{initials(p.name)}</div>
+                  <div style={{minWidth:0}}>
+                    <div className="row-name">{p.name}</div>
+                    <div className="row-meta"><TypeBadge type={p.type} /><span style={{opacity:.4}}>·</span><span>{p.city}</span></div>
+                  </div>
+                </div>
+                <div>
+                  <div style={{fontSize:13}}>{p.period}</div>
+                  <div className="muted" style={{fontSize:11.5,marginTop:2}}>{p.reminders>0?`${p.reminders} recordatorio${p.reminders>1?"s":""} · último ${p.last}`:"Sin recordatorios"}</div>
+                </div>
+                <div><div style={{fontSize:14,fontWeight:600}}>{p.amount} €</div><div className="muted" style={{fontSize:11.5}}>SEPA pendiente</div></div>
+                <div><span className={"badge "+sev(p.days)}><span className="dot" />{p.days} días</span></div>
+                <div className="row-end">
+                  <button className="btn ghost sm">{I.mail({ size:14 })}</button>
+                  <button className="btn secondary sm">Marcar pagado</button>
+                  <button className="btn ghost sm">{I.more({ size:14 })}</button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Screen 5: Por tipo ─────────────────────────────────────────────────────
+function ScreenTypes({ collapsed }) {
+  const companias = MEMBERS.filter(m => m.type === "compania");
+  return (
+    <div className="ak">
+      <Sidebar active="types" collapsed={collapsed} />
+      <div className="main">
+        <Topbar crumbs={["Socios","Por tipo"]} />
+        <div className="page">
+          <div className="page-hd"><div><h1>Socios por tipo</h1><div className="sub">Vista filtrada por la tipología registrada en cada ficha.</div></div></div>
+          <div className="tabs" style={{marginBottom:18,display:"inline-flex"}}>
+            <button className="active">Compañía<span className="ct">{companias.length + 49}</span></button>
+            <button>Festival<span className="ct">11</span></button>
+            <button>Distribuidora<span className="ct">9</span></button>
+            <button>Otro<span className="ct">15</span></button>
+          </div>
+          <div style={{marginBottom:14,display:"flex",alignItems:"center",gap:10}}>
+            <div className="av compania" style={{width:32,height:32,fontSize:12}}>Cí</div>
+            <div>
+              <div style={{fontWeight:600,fontSize:14}}>Compañías</div>
+              <div className="muted" style={{fontSize:12}}>52 entidades · grupos de creación escénica que producen y giran espectáculos</div>
+            </div>
+          </div>
+          <div className="list">
+            <div className="list-hd"><div>Socio</div><div>Disciplinas</div><div>Localización</div><div>Estado</div><div style={{textAlign:"right"}}>Acciones</div></div>
+            {[...companias, MEMBERS[6], MEMBERS[7]].map((m,i) => (
+              <div className="row" key={i}>
+                <div className="row-main">
+                  <div className={"av "+m.type}>{initials(m.name)}</div>
+                  <div style={{minWidth:0}}><div className="row-name">{m.name}</div><div className="row-meta"><span className="nif">{m.nif}</span><span style={{opacity:.4}}>·</span><span>{m.contact}</span></div></div>
+                </div>
+                <div style={{display:"flex",flexWrap:"wrap",gap:4}}>
+                  {["Teatro de calle","Pasacalles","Circo","Performance","Clown"].slice(0,(i%3)+1).map((t,j) => (
+                    <span key={j} className="badge muted" style={{fontWeight:500}}>{t}</span>
+                  ))}
+                </div>
+                <div className="row-loc">{I.pin({ size:14, style:{color:"var(--ink-3)"} })}<span>{m.city}<span className="muted" style={{marginLeft:4}}>· {m.prov}</span></span></div>
+                <div><StatusPill status={m.status} /></div>
+                <div className="row-end"><button className="btn ghost sm">Ver detalle {I.chevR({ size:14 })}</button></div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Screen 6: Interesados ──────────────────────────────────────────────────
+function ScreenInterested({ collapsed }) {
+  return (
+    <div className="ak">
+      <Sidebar active="interested" collapsed={collapsed} />
+      <div className="main">
+        <Topbar crumbs={["Socios","Interesados"]}
+          actions={<button className="btn primary sm">{I.plus({ size:14 })} Registrar interés</button>} />
+        <div className="page">
+          <div className="page-hd">
+            <div><h1>Interesados</h1><div className="sub">Entidades en contacto con Artekale que aún no son socios.</div></div>
+            <div className="page-hd-actions"><span className="status idle"><span className="dot" />12 entidades en seguimiento</span></div>
+          </div>
+          <div className="filter-bar">
+            <div className="input-wrap"><span className="lead">{I.search({ size:16 })}</span><input className="input" placeholder="Buscar interesados…" /></div>
+            <div className="tabs">
+              <button className="active">Todos<span className="ct">12</span></button>
+              <button>Nuevos<span className="ct">3</span></button>
+              <button>En conversación<span className="ct">7</span></button>
+              <button>Pendiente docs<span className="ct">2</span></button>
+            </div>
+          </div>
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:14}}>
+            {INTERESTED_DATA.map((it,i) => (
+              <div key={i} className="card" style={{padding:0}}>
+                <div style={{padding:"16px 18px",display:"flex",gap:14,alignItems:"flex-start"}}>
+                  <div className={"av "+it.type}>{initials(it.name)}</div>
+                  <div style={{flex:1,minWidth:0}}>
+                    <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:4}}>
+                      <div style={{fontWeight:600,fontSize:14.5}}>{it.name}</div>
+                      <TypeBadge type={it.type} />
+                    </div>
+                    <div style={{fontSize:12.5,color:"var(--ink-2)",display:"flex",gap:10,alignItems:"center"}}>
+                      <span style={{display:"flex",alignItems:"center",gap:4}}>{I.pin({ size:12 })}{it.city}</span>
+                      <span style={{opacity:.3}}>·</span>
+                      <span>{it.contact}</span>
+                    </div>
+                  </div>
+                  <div style={{textAlign:"right"}}>
+                    <div className="muted" style={{fontSize:11.5}}>Recibido</div>
+                    <div style={{fontSize:12.5,fontWeight:500}}>{it.date}</div>
+                  </div>
+                </div>
+                <div style={{padding:"0 18px 14px",fontSize:13,color:"var(--ink-2)",lineHeight:1.5}}>{it.note}</div>
+                <div style={{padding:"10px 18px",borderTop:"1px solid var(--line)",display:"flex",alignItems:"center",gap:10,background:"var(--surface-2)",fontSize:12,color:"var(--ink-3)"}}>
+                  <span className="badge muted">{it.source}</span>
+                  <div style={{flex:1}} />
+                  <button className="btn ghost sm">{I.mail({ size:13 })} Responder</button>
+                  <button className="btn secondary sm">Convertir a socio {I.arrowR({ size:13 })}</button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Style tile ─────────────────────────────────────────────────────────────
+function StyleTile() {
+  const swatches = [
+    { name:"Terracotta", hex:"#c8512c", v:"--accent",        on:"#fff" },
+    { name:"Brick",      hex:"#a83f1f", v:"--accent-strong", on:"#fff" },
+    { name:"Sand",       hex:"#f5e3d6", v:"--accent-soft",   on:"#4a1c0c" },
+    { name:"Off-white",  hex:"#faf6f1", v:"--bg",            on:"#2a2520" },
+    { name:"Surface",    hex:"#ffffff", v:"--surface",       on:"#2a2520" },
+    { name:"Ink",        hex:"#2a2520", v:"--ink",           on:"#faf6f1" },
+    { name:"Forest",     hex:"#3f6b3a", v:"--ok",            on:"#fff" },
+    { name:"Amber",      hex:"#b3690b", v:"--warn",          on:"#fff" },
+  ];
+  return (
+    <div style={{width:1100,padding:32,background:"var(--surface)",fontFamily:"var(--font-sans)",color:"var(--ink)"}}>
+      <div style={{display:"flex",alignItems:"flex-end",justifyContent:"space-between",marginBottom:22,paddingBottom:20,borderBottom:"1px solid var(--line)"}}>
+        <div>
+          <div style={{fontSize:11,fontWeight:600,letterSpacing:"0.1em",textTransform:"uppercase",color:"var(--accent)",marginBottom:6}}>Sistema · Artekale 2026</div>
+          <div style={{fontSize:30,fontWeight:700,letterSpacing:"-0.025em"}}>Tokens y estilo</div>
+          <div style={{fontSize:13.5,color:"var(--ink-2)",marginTop:4}}>Terracotta + warm off-white · Plus Jakarta Sans · sistema cálido y funcional para gestión interna</div>
+        </div>
+        <div style={{display:"flex",alignItems:"center",gap:10}}>
+          <div className="sb-logo" style={{width:44,height:44,fontSize:18,borderRadius:12}}>A</div>
+          <div><div style={{fontWeight:700,fontSize:16}}>Artekale</div><div style={{fontSize:11.5,color:"var(--ink-3)"}}>Bizkaiko kale arteak</div></div>
+        </div>
+      </div>
+      <div style={{display:"grid",gridTemplateColumns:"1.2fr 1fr",gap:32}}>
+        <div>
+          <div style={{fontSize:10.5,fontWeight:600,letterSpacing:"0.1em",textTransform:"uppercase",color:"var(--ink-3)",marginBottom:10}}>Color</div>
+          <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:8}}>
+            {swatches.map(s => (
+              <div key={s.name} style={{background:s.hex,color:s.on,borderRadius:10,padding:"14px 12px",aspectRatio:"1.4 / 1",display:"flex",flexDirection:"column",justifyContent:"space-between",border:s.hex==="#ffffff"?"1px solid var(--line)":"none"}}>
+                <div style={{fontSize:12,fontWeight:600}}>{s.name}</div>
+                <div>
+                  <div className="mono" style={{fontSize:10.5,opacity:.8}}>{s.hex.toUpperCase()}</div>
+                  <div className="mono" style={{fontSize:10,opacity:.55}}>{s.v}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div style={{fontSize:10.5,fontWeight:600,letterSpacing:"0.1em",textTransform:"uppercase",color:"var(--ink-3)",margin:"20px 0 10px"}}>Tipologías de socio</div>
+          <div style={{display:"flex",flexDirection:"column",gap:6}}>
+            {[{type:"compania",label:"Compañía",n:52},{type:"festival",label:"Festival",n:11},{type:"distri",label:"Distribuidora",n:9},{type:"otro",label:"Otro",n:15}].map(t => (
+              <div key={t.type} style={{display:"flex",alignItems:"center",gap:12,padding:"8px 10px",border:"1px solid var(--line)",borderRadius:8}}>
+                <TypeBadge type={t.type} />
+                <span style={{fontSize:13,color:"var(--ink-2)"}}>{t.label}</span>
+                <div style={{flex:1}} />
+                <span className="muted" style={{fontSize:11.5}}>{t.n} socios</span>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div>
+          <div style={{fontSize:10.5,fontWeight:600,letterSpacing:"0.1em",textTransform:"uppercase",color:"var(--ink-3)",marginBottom:10}}>Tipografía · Plus Jakarta Sans</div>
+          <div style={{display:"flex",flexDirection:"column",gap:8,padding:"16px 18px",border:"1px solid var(--line)",borderRadius:10}}>
+            <div style={{fontSize:32,fontWeight:700,letterSpacing:"-0.025em",lineHeight:1.1}}>Bizkaiko kale arteak</div>
+            <div style={{fontSize:13,color:"var(--ink-3)"}}>700 · Display · 32 / 36 · −2.5%</div>
+            <div style={{borderTop:"1px dashed var(--line)",margin:"4px 0"}} />
+            <div style={{fontSize:18,fontWeight:600,letterSpacing:"-0.015em"}}>Página y secciones</div>
+            <div style={{fontSize:13,color:"var(--ink-3)"}}>600 · H1 / H2 · 18–26</div>
+            <div style={{borderTop:"1px dashed var(--line)",margin:"4px 0"}} />
+            <div style={{fontSize:14}}>Texto base · cuerpo y formularios accesibles, contraste alto.</div>
+            <div style={{fontSize:13,color:"var(--ink-3)"}}>500 · Body · 13–14</div>
+            <div style={{borderTop:"1px dashed var(--line)",margin:"4px 0"}} />
+            <div className="mono" style={{fontSize:13}}>G-95201347 · ES12 0049 0023 *** 0347</div>
+            <div style={{fontSize:13,color:"var(--ink-3)"}}>JetBrains Mono · NIF, IBAN, IDs</div>
+          </div>
+          <div style={{fontSize:10.5,fontWeight:600,letterSpacing:"0.1em",textTransform:"uppercase",color:"var(--ink-3)",margin:"20px 0 10px"}}>Componentes</div>
+          <div style={{display:"flex",flexWrap:"wrap",gap:8,marginBottom:10}}>
+            <button className="btn primary sm">Primary</button>
+            <button className="btn secondary sm">Secondary</button>
+            <button className="btn ghost sm">Ghost</button>
+            <span className="badge ok"><span className="dot" />Activo</span>
+            <span className="badge warn"><span className="dot" />Pendiente</span>
+            <span className="badge danger"><span className="dot" />Retraso</span>
+          </div>
+          <div style={{display:"flex",gap:8,alignItems:"center",padding:"10px 12px",border:"1px solid var(--line)",borderRadius:10}}>
+            <div className="input-wrap" style={{flex:1}}>
+              <span className="lead">{I.search({ size:16 })}</span>
+              <input className="input" placeholder="Campo de búsqueda con focus" />
+            </div>
+          </div>
+          <div style={{fontSize:10.5,fontWeight:600,letterSpacing:"0.1em",textTransform:"uppercase",color:"var(--ink-3)",margin:"20px 0 10px"}}>Radios y sombras</div>
+          <div style={{display:"flex",gap:10}}>
+            {[6,10,14,20].map(r => (
+              <div key={r} style={{flex:1,height:56,background:"var(--accent-tint)",border:"1px solid var(--accent-soft)",borderRadius:r,display:"grid",placeItems:"center",fontSize:12,color:"var(--accent-strong)",fontWeight:600}}>{r}px</div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Design Canvas ──────────────────────────────────────────────────────────
+const DC = { bg:'#f0eee9', grid:'rgba(0,0,0,0.06)', label:'rgba(60,50,40,0.7)', title:'rgba(40,30,20,0.85)', font:'-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif' };
+const DCCtx = React.createContext(null);
+
+function DesignCanvas({ children }) {
+  const [focus, setFocus] = React.useState(null);
+  const registry = React.useRef({});
+  const peerMap = React.useRef({});
+
+  // Build registry from children
+  const allBoards = [];
+  React.Children.forEach(children, sec => {
+    if (!sec || sec.type !== DCSection) return;
+    const sid = sec.props.id;
+    const peers = [];
+    React.Children.forEach(sec.props.children, ab => {
+      if (!ab || ab.type !== DCArtboard) return;
+      const key = `${sid}/${ab.props.id}`;
+      registry.current[key] = { sectionId: sid, artboard: ab };
+      peers.push(ab.props.id);
+      allBoards.push(key);
+    });
+    peerMap.current[sid] = peers;
+  });
+
+  const api = { setFocus, focus, registry: registry.current, peerMap: peerMap.current };
+
+  React.useEffect(() => {
+    const k = e => { if (e.key === "Escape") setFocus(null); };
+    document.addEventListener("keydown", k);
+    return () => document.removeEventListener("keydown", k);
+  }, []);
+
+  return (
+    <DCCtx.Provider value={api}>
+      <DCViewport>{children}</DCViewport>
+      {focus && registry.current[focus] && (
+        <DCFocusOverlay entry={registry.current[focus]} peerMap={peerMap.current} focus={focus} setFocus={setFocus} />
+      )}
+    </DCCtx.Provider>
+  );
+}
+
+function DCViewport({ children }) {
+  const vpRef = React.useRef(null);
+  const worldRef = React.useRef(null);
+  const tf = React.useRef({ x: 60, y: 60, scale: 0.55 });
+
+  const apply = React.useCallback(() => {
+    const { x, y, scale } = tf.current;
+    if (worldRef.current) worldRef.current.style.transform = `translate3d(${x}px,${y}px,0) scale(${scale})`;
+  }, []);
+
+  React.useEffect(() => { apply(); }, [apply]);
+
+  React.useEffect(() => {
+    const vp = vpRef.current;
+    if (!vp) return;
+    const zoomAt = (cx, cy, factor) => {
+      const r = vp.getBoundingClientRect();
+      const px = cx - r.left, py = cy - r.top;
+      const t = tf.current;
+      const next = Math.min(8, Math.max(0.1, t.scale * factor));
+      const k = next / t.scale;
+      t.x = px - (px - t.x) * k; t.y = py - (py - t.y) * k; t.scale = next;
+      apply();
+    };
+    const isMouseWheel = e => e.deltaMode !== 0 || (e.deltaX === 0 && Number.isInteger(e.deltaY) && Math.abs(e.deltaY) >= 40);
+    const onWheel = e => {
+      e.preventDefault();
+      if (e.ctrlKey) zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.01));
+      else if (isMouseWheel(e)) zoomAt(e.clientX, e.clientY, Math.exp(-Math.sign(e.deltaY) * 0.18));
+      else { tf.current.x -= e.deltaX; tf.current.y -= e.deltaY; apply(); }
+    };
+    let drag = null;
+    const onPointerDown = e => {
+      const onBg = !e.target.closest('[data-dc-slot]');
+      if (!(e.button === 1 || (e.button === 0 && onBg))) return;
+      e.preventDefault(); vp.setPointerCapture(e.pointerId);
+      drag = { id: e.pointerId, lx: e.clientX, ly: e.clientY };
+      vp.style.cursor = "grabbing";
+    };
+    const onPointerMove = e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      tf.current.x += e.clientX - drag.lx; tf.current.y += e.clientY - drag.ly;
+      drag.lx = e.clientX; drag.ly = e.clientY; apply();
+    };
+    const onPointerUp = e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      vp.releasePointerCapture(e.pointerId); drag = null; vp.style.cursor = "";
+    };
+    vp.addEventListener("wheel", onWheel, { passive: false });
+    vp.addEventListener("pointerdown", onPointerDown);
+    vp.addEventListener("pointermove", onPointerMove);
+    vp.addEventListener("pointerup", onPointerUp);
+    vp.addEventListener("pointercancel", onPointerUp);
+    return () => {
+      vp.removeEventListener("wheel", onWheel);
+      vp.removeEventListener("pointerdown", onPointerDown);
+      vp.removeEventListener("pointermove", onPointerMove);
+      vp.removeEventListener("pointerup", onPointerUp);
+      vp.removeEventListener("pointercancel", onPointerUp);
+    };
+  }, [apply]);
+
+  const gridSvg = `url("data:image/svg+xml,%3Csvg width='120' height='120' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M120 0H0v120' fill='none' stroke='${encodeURIComponent(DC.grid)}' stroke-width='1'/%3E%3C/svg%3E")`;
+
+  return (
+    <div ref={vpRef} style={{height:"100vh",width:"100vw",background:DC.bg,overflow:"hidden",overscrollBehavior:"none",touchAction:"none",position:"relative",fontFamily:DC.font,boxSizing:"border-box"}}>
+      <div ref={worldRef} style={{position:"absolute",top:0,left:0,transformOrigin:"0 0",willChange:"transform",width:"max-content",minWidth:"100%",minHeight:"100%",padding:"60px 0 80px"}}>
+        <div style={{position:"absolute",inset:-6000,backgroundImage:gridSvg,backgroundSize:"120px 120px",pointerEvents:"none",zIndex:-1}} />
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function DCSection({ id, title, subtitle, children, gap = 48 }) {
+  const ctx = React.useContext(DCCtx);
+  const artboards = React.Children.toArray(children).filter(c => c && c.type === DCArtboard);
+  return (
+    <div style={{marginBottom:80,position:"relative"}}>
+      <div style={{padding:"0 60px 56px"}}>
+        <div style={{fontSize:28,fontWeight:600,color:DC.title,letterSpacing:-0.4,marginBottom:6}}>{title}</div>
+        {subtitle && <div style={{fontSize:16,color:"rgba(60,50,40,0.6)"}}>{subtitle}</div>}
+      </div>
+      <div style={{display:"flex",gap,padding:"0 60px",alignItems:"flex-start",width:"max-content"}}>
+        {artboards.map(ab => (
+          <DCArtboardFrame key={ab.props.id} sectionId={id} artboard={ab}
+            onFocus={() => ctx && ctx.setFocus(`${id}/${ab.props.id}`)} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function DCArtboard() { return null; }
+
+function DCArtboardFrame({ sectionId, artboard, onFocus }) {
+  const { id, label, width = 260, height = 480, children } = artboard.props;
+  return (
+    <div data-dc-slot={id} style={{position:"relative",flexShrink:0}}>
+      <div className="dc-labelrow" style={{position:"absolute",bottom:"100%",left:-4,marginBottom:4,color:DC.label}}>
+        <div className="dc-labeltext" onClick={onFocus} style={{fontSize:15,fontWeight:500,color:DC.label,lineHeight:1,padding:"3px 6px"}}>
+          {label}
+        </div>
+      </div>
+      <button className="dc-expand" onClick={onFocus} title="Focus">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M7 1h4v4M5 11H1V7M11 1L7.5 4.5M1 11l3.5-3.5"/></svg>
+      </button>
+      <div className="dc-card" style={{borderRadius:2,boxShadow:"0 1px 3px rgba(0,0,0,.08),0 4px 16px rgba(0,0,0,.06)",overflow:"hidden",width,height,background:"#fff"}}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function DCFocusOverlay({ entry, peerMap, focus, setFocus }) {
+  const { sectionId, artboard } = entry;
+  const peers = peerMap[sectionId] || [];
+  const aid = artboard.props.id;
+  const idx = peers.indexOf(aid);
+  const go = d => { const n = peers[(idx + d + peers.length) % peers.length]; if (n) setFocus(`${sectionId}/${n}`); };
+
+  React.useEffect(() => {
+    const k = e => {
+      if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
+      if (e.key === "ArrowRight") { e.preventDefault(); go(1); }
+    };
+    document.addEventListener("keydown", k);
+    return () => document.removeEventListener("keydown", k);
+  });
+
+  const { width = 260, height = 480, children } = artboard.props;
+  const [vp, setVp] = React.useState({ w: window.innerWidth, h: window.innerHeight });
+  React.useEffect(() => { const r = () => setVp({ w: window.innerWidth, h: window.innerHeight }); window.addEventListener("resize", r); return () => window.removeEventListener("resize", r); }, []);
+  const scale = Math.max(0.1, Math.min((vp.w - 200) / width, (vp.h - 260) / height, 2));
+
+  const Arrow = ({ dir, onClick }) => (
+    <button onClick={e => { e.stopPropagation(); onClick(); }} style={{position:"absolute",top:"50%",[dir]:28,transform:"translateY(-50%)",border:"none",background:"rgba(255,255,255,.08)",color:"rgba(255,255,255,.9)",width:44,height:44,borderRadius:22,fontSize:18,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",transition:"background .15s"}}
+      onMouseEnter={e => e.currentTarget.style.background="rgba(255,255,255,.18)"}
+      onMouseLeave={e => e.currentTarget.style.background="rgba(255,255,255,.08)"}>
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d={dir==="left"?"M11 3L5 9l6 6":"M7 3l6 6-6 6"}/></svg>
+    </button>
+  );
+
+  return ReactDOM.createPortal(
+    <div onClick={() => setFocus(null)} style={{position:"fixed",inset:0,zIndex:100,background:"rgba(24,20,16,.6)",backdropFilter:"blur(14px)",fontFamily:DC.font,color:"#fff"}}>
+      <div onClick={e => e.stopPropagation()} style={{position:"absolute",top:0,left:0,right:0,height:72,display:"flex",alignItems:"flex-start",padding:"16px 20px 0",gap:16}}>
+        <div style={{flex:1}}>
+          <div style={{fontSize:18,fontWeight:600,letterSpacing:-0.3}}>{artboard.props.label}</div>
+        </div>
+        <button onClick={() => setFocus(null)} style={{border:"none",background:"transparent",color:"rgba(255,255,255,.7)",width:32,height:32,borderRadius:16,fontSize:20,cursor:"pointer",lineHeight:1,transition:"background .12s"}}
+          onMouseEnter={e => e.currentTarget.style.background="rgba(255,255,255,.12)"}
+          onMouseLeave={e => e.currentTarget.style.background="transparent"}>×</button>
+      </div>
+      <div style={{position:"absolute",top:64,bottom:56,left:100,right:100,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:16}}>
+        <div onClick={e => e.stopPropagation()} style={{width:width*scale,height:height*scale,position:"relative"}}>
+          <div style={{width,height,transform:`scale(${scale})`,transformOrigin:"top left",background:"#fff",borderRadius:2,overflow:"hidden",boxShadow:"0 20px 80px rgba(0,0,0,.4)"}}>
+            {children}
+          </div>
+        </div>
+        <div onClick={e => e.stopPropagation()} style={{fontSize:14,fontWeight:500,opacity:.85,textAlign:"center"}}>
+          {artboard.props.label}
+          <span style={{opacity:.5,marginLeft:10}}>{idx+1} / {peers.length}</span>
+        </div>
+      </div>
+      <Arrow dir="left" onClick={() => go(-1)} />
+      <Arrow dir="right" onClick={() => go(1)} />
+      <div onClick={e => e.stopPropagation()} style={{position:"absolute",bottom:20,left:"50%",transform:"translateX(-50%)",display:"flex",gap:8}}>
+        {peers.map((p,i) => (
+          <button key={p} onClick={() => setFocus(`${sectionId}/${p}`)} style={{border:"none",padding:0,cursor:"pointer",width:6,height:6,borderRadius:3,background:i===idx?"#fff":"rgba(255,255,255,.3)"}} />
+        ))}
+      </div>
+    </div>,
+    document.body
+  );
+}
+
+// ── Tweaks panel ───────────────────────────────────────────────────────────
+function TweaksPanel({ title = "Tweaks", children }) {
+  const [open, setOpen] = React.useState(false);
+  const dragRef = React.useRef(null);
+  const offsetRef = React.useRef({ x: 16, y: 16 });
+
+  const clamp = React.useCallback(() => {
+    const panel = dragRef.current; if (!panel) return;
+    const w = panel.offsetWidth, h = panel.offsetHeight;
+    offsetRef.current = { x: Math.min(Math.max(16, offsetRef.current.x), window.innerWidth - w - 16), y: Math.min(Math.max(16, offsetRef.current.y), window.innerHeight - h - 16) };
+    panel.style.right = offsetRef.current.x + "px"; panel.style.bottom = offsetRef.current.y + "px";
+  }, []);
+
+  React.useEffect(() => {
+    const onMsg = e => { const t = e?.data?.type; if (t === "__activate_edit_mode") setOpen(true); else if (t === "__deactivate_edit_mode") setOpen(false); };
+    window.addEventListener("message", onMsg);
+    window.parent.postMessage({ type: "__edit_mode_available" }, "*");
+    return () => window.removeEventListener("message", onMsg);
+  }, []);
+
+  React.useEffect(() => { if (open) clamp(); }, [open, clamp]);
+
+  const onDragStart = e => {
+    const panel = dragRef.current; if (!panel) return;
+    const r = panel.getBoundingClientRect();
+    const sx = e.clientX, sy = e.clientY;
+    const startRight = window.innerWidth - r.right, startBottom = window.innerHeight - r.bottom;
+    const move = ev => { offsetRef.current = { x: startRight - (ev.clientX - sx), y: startBottom - (ev.clientY - sy) }; clamp(); };
+    const up = () => { window.removeEventListener("mousemove", move); window.removeEventListener("mouseup", up); };
+    window.addEventListener("mousemove", move); window.addEventListener("mouseup", up);
+  };
+
+  if (!open) return null;
+  return (
+    <div ref={dragRef} className="twk-panel" style={{right:offsetRef.current.x,bottom:offsetRef.current.y}}>
+      <div className="twk-hd" onMouseDown={onDragStart}>
+        <b>{title}</b>
+        <button className="twk-x" onMouseDown={e=>e.stopPropagation()} onClick={() => { setOpen(false); window.parent.postMessage({ type:"__edit_mode_dismissed" },"*"); }}>✕</button>
+      </div>
+      <div className="twk-body">{children}</div>
+    </div>
+  );
+}
+
+function TweakSection({ label }) {
+  return <div className="twk-sect">{label}</div>;
+}
+function TweakSelect({ label, value, options, onChange }) {
+  return (
+    <div className="twk-row">
+      <div className="twk-lbl"><span>{label}</span></div>
+      <select className="twk-field" value={value} onChange={e => onChange(e.target.value)}>
+        {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+      </select>
+    </div>
+  );
+}
+function TweakRadio({ label, value, options, onChange }) {
+  const trackRef = React.useRef(null);
+  const [dragging, setDragging] = React.useState(false);
+  const opts = options.map(o => typeof o === "object" ? o : { value: o, label: o });
+  const idx = Math.max(0, opts.findIndex(o => o.value === value));
+  const n = opts.length;
+  const valueRef = React.useRef(value); valueRef.current = value;
+  const segAt = cx => { const r = trackRef.current.getBoundingClientRect(); const inner = r.width - 4; const i = Math.floor(((cx - r.left - 2) / inner) * n); return opts[Math.max(0, Math.min(n-1, i))].value; };
+  const onPointerDown = e => {
+    setDragging(true);
+    const v0 = segAt(e.clientX); if (v0 !== valueRef.current) onChange(v0);
+    const move = ev => { if (!trackRef.current) return; const v = segAt(ev.clientX); if (v !== valueRef.current) onChange(v); };
+    const up = () => { setDragging(false); window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); };
+    window.addEventListener("pointermove", move); window.addEventListener("pointerup", up);
+  };
+  return (
+    <div className="twk-row">
+      <div className="twk-lbl"><span>{label}</span></div>
+      <div ref={trackRef} role="radiogroup" onPointerDown={onPointerDown} className={dragging?"twk-seg dragging":"twk-seg"}>
+        <div className="twk-seg-thumb" style={{left:`calc(2px + ${idx} * (100% - 4px) / ${n})`,width:`calc((100% - 4px) / ${n})`}} />
+        {opts.map(o => <button key={o.value} type="button" role="radio" aria-checked={o.value===value}>{o.label}</button>)}
+      </div>
+    </div>
+  );
+}
+function TweakToggle({ label, value, onChange }) {
+  return (
+    <div className="twk-row twk-row-h">
+      <div className="twk-lbl"><span>{label}</span></div>
+      <button type="button" className="twk-toggle" data-on={value?"1":"0"} onClick={() => onChange(!value)}><i /></button>
+    </div>
+  );
+}
+function useTweaks(defaults) {
+  const [values, setValues] = React.useState(defaults);
+  const setTweak = React.useCallback((key, val) => { setValues(prev => ({ ...prev, [key]: val })); }, []);
+  return [values, setTweak];
+}
+
+// ── App ────────────────────────────────────────────────────────────────────
+const W = 1440, H = 900;
+
+function Frame({ children, palette, density, sidebarCollapsed }) {
+  return (
+    <div data-palette={palette} data-density={density} style={{width:W,height:H,overflow:"hidden",background:"var(--bg)"}}>
+      {React.cloneElement(children, { collapsed: sidebarCollapsed })}
+    </div>
+  );
+}
+
+function App() {
+  const [t, setTweak] = useTweaks({ palette:"terracotta", density:"regular", sidebarCollapsed: false });
+  return (
+    <>
+      <DesignCanvas>
+        <DCSection id="primary" title="Artekale · Gestión de socios" subtitle="Rediseño de la aplicación interna · 6 pantallas + sistema de diseño">
+          <DCArtboard id="list"       label="01 · Listado de socios"        width={W} height={H}><Frame palette={t.palette} density={t.density} sidebarCollapsed={t.sidebarCollapsed}><ScreenList /></Frame></DCArtboard>
+          <DCArtboard id="detail"     label="02 · Ficha de socio"           width={W} height={H}><Frame palette={t.palette} density={t.density} sidebarCollapsed={t.sidebarCollapsed}><ScreenDetail /></Frame></DCArtboard>
+          <DCArtboard id="create"     label="03 · Alta de socio · paso 1/6" width={W} height={H}><Frame palette={t.palette} density={t.density} sidebarCollapsed={t.sidebarCollapsed}><ScreenCreate /></Frame></DCArtboard>
+          <DCArtboard id="pending"    label="04 · Pagos pendientes"         width={W} height={H}><Frame palette={t.palette} density={t.density} sidebarCollapsed={t.sidebarCollapsed}><ScreenPending /></Frame></DCArtboard>
+          <DCArtboard id="types"      label="05 · Por tipo de socio"        width={W} height={H}><Frame palette={t.palette} density={t.density} sidebarCollapsed={t.sidebarCollapsed}><ScreenTypes /></Frame></DCArtboard>
+          <DCArtboard id="interested" label="06 · Interesados"              width={W} height={H}><Frame palette={t.palette} density={t.density} sidebarCollapsed={t.sidebarCollapsed}><ScreenInterested /></Frame></DCArtboard>
+        </DCSection>
+      </DesignCanvas>
+
+      <TweaksPanel title="Tweaks">
+        <TweakSection label="Paleta" />
+        <TweakSelect label="Color" value={t.palette}
+          options={[{value:"terracotta",label:"Terracotta + off-white"},{value:"ink",label:"Ink blue + warm sand"},{value:"forest",label:"Forest + cream"}]}
+          onChange={v => setTweak("palette", v)} />
+        <TweakSection label="Densidad" />
+        <TweakRadio label="Filas" value={t.density}
+          options={[{value:"compact",label:"Compact"},{value:"regular",label:"Regular"},{value:"comfy",label:"Comfy"}]}
+          onChange={v => setTweak("density", v)} />
+        <TweakSection label="Sidebar" />
+        <TweakToggle label="Colapsada" value={t.sidebarCollapsed} onChange={v => setTweak("sidebarCollapsed", v)} />
+      </TweaksPanel>
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
